@@ -1,12 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import styles from "./Navbar.module.css";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false); // true after page scrolls a bit
   const [menuOpen, setMenuOpen] = useState(false); // mobile menu open/close
   const [active, setActive] = useState(""); // current section id
+
+  const pathname = usePathname(); // current route, e.g. "/" or "/achievements/hackathon-project"
+  const isHome = pathname === "/"; // the sections below only exist on the home page
+
+  // On the home page keep the plain "#about" anchors.
+  // On other pages (like an achievement detail) prefix with "/" so the link
+  // navigates home and then scrolls to the section.
+  const sectionHref = (id) => (isHome ? `#${id}` : `/#${id}`);
 
   useEffect(() => {
     const onScroll = () => {
@@ -44,7 +53,7 @@ export default function Navbar() {
 
   return (
     <header className={`${styles.navbar} ${scrolled ? styles.scrolled : ""}`}>
-      <a className={styles.logo} href="#top" onClick={() => setActive("")}>
+      <a className={styles.logo} href={sectionHref("top")} onClick={() => setActive("")}>
         CH<span className={styles.dot}>.</span>
       </a>
 
@@ -55,21 +64,21 @@ export default function Navbar() {
       >
         <a
           className={`${styles.link} ${active === "about" ? styles.active : ""}`}
-          href="#about"
+          href={sectionHref("about")}
           onClick={() => setMenuOpen(false)}
         >
           About
         </a>
         <a
           className={`${styles.link} ${active === "projects" ? styles.active : ""}`}
-          href="#projects"
+          href={sectionHref("projects")}
           onClick={() => setMenuOpen(false)}
         >
           Projects
         </a>
         <a
           className={`${styles.link} ${active === "contact" ? styles.active : ""}`}
-          href="#contact"
+          href={sectionHref("contact")}
           onClick={() => setMenuOpen(false)}
         >
           Contact
@@ -77,7 +86,7 @@ export default function Navbar() {
       </nav>
 
       <div className={styles.actions}>
-        <a className={styles.contactBtn} href="#contact">
+        <a className={styles.contactBtn} href={sectionHref("contact")}>
           Contact
         </a>
 

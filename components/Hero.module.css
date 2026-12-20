@@ -1,8 +1,11 @@
 .hero {
-  /* CSS variables (custom properties). JS updates --x, --y, --r in real time. */
+  /* CSS variables (custom properties). JS updates these in real time. */
   --x: 0.5; /* cursor X position, 0 (left) to 1 (right) */
   --y: 0.5; /* cursor Y position, 0 (top) to 1 (bottom) */
-  --r: 0;   /* reveal circle radius in pixels */
+  --r: 0; /* reveal circle radius in pixels */
+  --tilt-x: 0deg; /* 3D rotation around the X axis (up/down) */
+  --tilt-y: 0deg; /* 3D rotation around the Y axis (left/right) */
+  --lift: 0px; /* depth toward the viewer, in pixels */
 
   position: relative;
   isolation: isolate; /* keeps z-index layering contained inside the hero */
@@ -54,7 +57,12 @@
   position: absolute; /* place portrait inside the hero */
   left: 50%; /* horizontal center anchor */
   bottom: -2%; /* push slightly below edge so bottom is "cut" by screen */
-  transform: translateX(calc(-50% + 50px)); /* center, nudged 50px right */
+  /* Center, nudge 50px right, then tilt in 3D toward the cursor.
+     JS writes --tilt-x / --tilt-y / --lift every frame (0 when idle). */
+  transform: perspective(1400px) translateX(calc(-50% + 50px))
+    rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateZ(var(--lift));
+  transform-origin: center 60%; /* tilt around the upper body, not the feet */
+  will-change: transform; /* hint the browser to keep the layer ready */
   height: 100%; /* fill hero height */
   width: 100vw; /* scale to fit screen width */
   z-index: 1; /* above the wordmark */

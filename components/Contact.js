@@ -19,7 +19,7 @@ export default function Contact() {
         {/* Short supporting text */}
 
         <a className={styles.emailLink} href="mailto:your.email@example.com">
-          your.email@example.com
+          chanheng059@gmail.com
         </a>
         {/* Big email link. "mailto:" opens the user's email app */}
 
@@ -27,12 +27,12 @@ export default function Contact() {
           {/* Other contact links */}
           <a
             className={styles.link}
-            href="https://github.com/your-username"
+            href="https://github.com/chanheng886"
             target="_blank"
             rel="noreferrer"
           >
             <span className={styles.label}>GitHub</span>
-            <span className={styles.value}>github.com/your-username</span>
+            <span className={styles.value}>github.com/chanheng886</span>
           </a>
           {/* target="_blank" opens in a new tab; rel="noreferrer" is a safe default */}
 
@@ -48,12 +48,12 @@ export default function Contact() {
 
           <a
             className={styles.link}
-            href="https://www.tiktok.com/@your-username"
+            href="https://t.me/ChunChenheng"
             target="_blank"
             rel="noreferrer"
           >
-            <span className={styles.label}>TikTok</span>
-            <span className={styles.value}>tiktok.com/@your-username</span>
+            <span className={styles.label}>Telegram</span>
+            <span className={styles.value}>@ChunChenheng</span>
           </a>
         </div>
       </div>

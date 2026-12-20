@@ -1,12 +1,13 @@
 "use client"; // this component runs in the browser (it receives refs/DOM-related props)
 
-import Image from "next/image"; // Next.js optimized image component
+import Link from "next/link"; // client-side navigation to the details page
 import type { CSSProperties, RefObject } from "react"; // TypeScript types for props
 import type { AchievementItem } from "./achievements"; // the data shape for one achievement
+import AchievementGallery from "./AchievementGallery"; // image carousel with left/right buttons
 
 // Props (inputs) this component expects from its parent.
 type AchievementCardProps = {
-  item: AchievementItem; // the achievement data (title, image, etc.)
+  item: AchievementItem; // the achievement data (title, images, etc.)
   cardRef: RefObject<HTMLDivElement | null>; // ref to the whole card (used for color reveal)
   imageRef: RefObject<HTMLDivElement | null>; // ref to the image wrapper (used for parallax)
 };
@@ -65,6 +66,8 @@ export default function AchievementCard({
     transform: `rotate(${item.rotation}deg)`, // rotate a little for an artistic scattered look
   };
 
+  const detailsHref = `/achievements/${item.slug}`; // where this card navigates
+
   return (
     // The whole card. ref is used by GSAP to watch when this card enters the center.
     <article
@@ -90,13 +93,21 @@ export default function AchievementCard({
           "shadow-[0_20px_60px_rgba(0,0,0,0.28)]", // soft shadow for depth
         ].join(" ")}
       >
-        {/* The actual photo */}
-        <Image
-          src={item.image} // image URL/path from data
-          alt={item.alt} // alt text for accessibility
-          fill // makes image fill the parent box
-          sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 640px" // helps Next pick a good image size
-          className="ach-photo object-cover grayscale brightness-[0.55] transition-[filter,transform] duration-500" // starts gray/dim; GSAP animates this
+        {/* Photo carousel: left/right buttons switch between competition images */}
+        <AchievementGallery
+          images={item.images}
+          sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 640px"
+          className="h-full"
+          // This class is the target GSAP animates for the grayscale reveal.
+          photoClassName="ach-photo grayscale brightness-[0.55] transition-[filter,transform] duration-500"
+        />
+
+        {/* Stretched link: clicking anywhere on the photo opens the details page.
+            It sits below the carousel buttons (z-10) so they stay clickable. */}
+        <Link
+          href={detailsHref}
+          aria-label={`View details for ${item.title}`}
+          className="absolute inset-0 z-[5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#c8ff00]"
         />
 
         {/* A subtle dark gradient on top for mood/readability */}
@@ -105,15 +116,29 @@ export default function AchievementCard({
 
       {/* Text area under the image */}
       <div className="mt-4 max-w-[34rem]">
-        {/* Card title */}
+        {/* Card title (links to the details page too) */}
         <h3 className="ach-title font-serif text-2xl leading-tight text-current/95 md:text-3xl">
-          {item.title}
+          <Link
+            href={detailsHref}
+            className="transition hover:text-[#c8ff00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c8ff00]"
+          >
+            {item.title}
+          </Link>
         </h3>
 
         {/* One-sentence description */}
         <p className="ach-desc mt-2 max-w-[32rem] text-sm leading-6 text-current/70 md:text-[15px]">
           {item.description}
         </p>
+
+        {/* Explicit link so the action is obvious (not just the photo) */}
+        <Link
+          href={detailsHref}
+          className="mt-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-current/70 transition hover:text-[#c8ff00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c8ff00]"
+        >
+          View details
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </article>
   );

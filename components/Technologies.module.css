@@ -1,0 +1,133 @@
+.technologies {
+  padding: 6rem clamp(1.25rem, 5vw, 3rem); /* section spacing */
+  background: var(--bg); /* light page background */
+  color: var(--text); /* default text color */
+  border-top: 1px solid var(--border); /* separates it from the section above */
+}
+
+.inner {
+  max-width: 1100px; /* keeps content readable on wide screens */
+  margin: 0 auto; /* centers content */
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase; /* small uppercase label */
+  color: var(--muted); /* muted label color */
+}
+
+.title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display, "Anton", Impact, sans-serif); /* bold display font */
+  font-size: clamp(2rem, 6vw, 4rem); /* responsive heading size */
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+.accent {
+  color: var(--text); /* keep the accent word readable on light background */
+}
+
+.intro {
+  margin: 0 0 2.5rem;
+  max-width: 60ch; /* comfortable reading width */
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--muted); /* secondary text */
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* two panels per row */
+  gap: 1.25rem;
+}
+
+.card {
+  padding: 1.5rem;
+  background: var(--surface); /* white panel */
+  border: 1px solid var(--border); /* thin border */
+  border-radius: 16px;
+  transition: transform 0.25s ease, border-color 0.25s ease,
+    box-shadow 0.25s ease; /* smooth hover */
+}
+
+.card:hover {
+  transform: translateY(-4px); /* small lift */
+  border-color: var(--border-strong); /* stronger outline on hover */
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.index {
+  font-family: var(--font-display, "Anton", Impact, sans-serif);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--muted); /* small muted number */
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap; /* chips wrap on small widths */
+  gap: 0.5rem;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 4%, var(--surface)); /* very light chip */
+  border: 1px solid var(--border);
+  border-radius: 999px; /* pill shape */
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease, transform 0.2s ease;
+}
+
+.icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0; /* keep the logo from squashing in narrow chips */
+}
+
+.item:hover {
+  background: var(--accent); /* lime on hover */
+  border-color: var(--accent);
+  color: var(--on-accent);
+  transform: translateY(-2px);
+}
+
+/* Tablet and phone: one panel per row */
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 1.25rem;
+  }
+}

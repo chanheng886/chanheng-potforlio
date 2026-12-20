@@ -1,9 +1,9 @@
 "use client"; // This tells Next.js: run this component in the browser (GSAP needs the browser).
 
-import { useLayoutEffect, useRef } from "react"; // React hooks: useRef for DOM references, useLayoutEffect for animation setup
-import Link from "next/link"; // Next.js link for smooth client-side navigation
 import gsap from "gsap"; // GSAP animation library
 import { ScrollTrigger } from "gsap/ScrollTrigger"; // ScrollTrigger plugin for scroll-based animations
+import Link from "next/link"; // Next.js link for smooth client-side navigation
+import { useLayoutEffect, useRef } from "react"; // React hooks: useRef for DOM references, useLayoutEffect for animation setup
 import AchievementCard from "./AchievementCard"; // the reusable card component
 import { achievements } from "./achievements"; // our data (text + images)
 
@@ -68,7 +68,10 @@ export default function AchievementsSection() {
             // Update the small progress label (current / total).
             if (progressTextRef.current) {
               const total = achievements.length; // how many achievements we have
-              const current = Math.min(total, Math.max(1, Math.round(progress * (total - 1)) + 1)); // current item number
+              const current = Math.min(
+                total,
+                Math.max(1, Math.round(progress * (total - 1)) + 1),
+              ); // current item number
               progressTextRef.current.textContent = `${String(current).padStart(2, "0")} / ${String(total).padStart(2, "0")}`; // e.g. "01 / 06"
             }
           },
@@ -121,7 +124,7 @@ export default function AchievementsSection() {
               scrub: true, // smooth scroll-linked motion
               invalidateOnRefresh: true, // recalculate on resize
             },
-          }
+          },
         );
 
         // COLOR REVEAL: image starts grayscale/dim, becomes colorful at center.
@@ -145,7 +148,7 @@ export default function AchievementsSection() {
                 scrub: true, // follow scroll
                 invalidateOnRefresh: true, // recalculate on resize
               },
-            }
+            },
           );
 
           // Animate back to gray/dim after it passes the center.
@@ -165,7 +168,7 @@ export default function AchievementsSection() {
                 scrub: true, // follow scroll
                 invalidateOnRefresh: true, // recalculate on resize
               },
-            }
+            },
           );
         }
       });
@@ -230,8 +233,13 @@ export default function AchievementsSection() {
         </p>
 
         {/* Small animated arrow that points down */}
-        <div className="mt-12 flex flex-col items-center gap-3 text-[#c8ff00]" aria-hidden="true">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-[#d6deca]/60">Scroll</span>
+        <div
+          className="mt-12 flex flex-col items-center gap-3 text-[#c8ff00]"
+          aria-hidden="true"
+        >
+          <span className="text-[10px] uppercase tracking-[0.3em] text-[#d6deca]/60">
+            Scroll
+          </span>
           {/* The bouncing arrow */}
           <svg
             className="ach-bounce h-7 w-7"
@@ -284,7 +292,7 @@ export default function AchievementsSection() {
           <div className="flex w-[72vw] shrink-0 items-center sm:w-[46vw] md:w-[34vw] lg:w-[28vw]">
             <div className="max-w-md">
               <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#c8ff00]/80">
-                2019 — Present
+                2025 — Present
               </p>
               <h3 className="mt-5 font-serif text-4xl leading-[1.02] text-[#f4f6ee] md:text-5xl lg:text-6xl">
                 Small steps,
@@ -301,13 +309,20 @@ export default function AchievementsSection() {
           {/* Render achievement cards from the data file.
               We insert a quote between card 2 and card 3 for visual rhythm. */}
           {achievements.map((item, index) => (
-            <div key={item.id} className="flex shrink-0 items-center gap-10 md:gap-20">
+            <div
+              key={item.id}
+              className="flex shrink-0 items-center gap-10 md:gap-20"
+            >
               {/* Quote block between some cards (after the 2nd and 4th items) */}
               {index === 2 && (
                 <blockquote className="flex w-[72vw] shrink-0 items-center justify-center px-4 sm:w-[42vw] md:w-[30vw]">
                   <p className="max-w-md font-serif text-3xl leading-tight text-[#eef0e2]/85 md:text-4xl lg:text-5xl">
                     “It doesn&apos;t matter where you start,
-                    <span className="text-[#c8ff00]"> it&apos;s how you progress</span> from there.”
+                    <span className="text-[#c8ff00]">
+                      {" "}
+                      it&apos;s how you progress
+                    </span>{" "}
+                    from there.”
                   </p>
                 </blockquote>
               )}
@@ -326,23 +341,27 @@ export default function AchievementsSection() {
               <AchievementCard
                 item={item} // pass the data for this card
                 // Store the card DOM element in our refs array so GSAP can animate it.
-                cardRef={{
-                  get current() {
-                    return cardRefs.current[index] ?? null; // read the stored element
-                  },
-                  set current(el) {
-                    cardRefs.current[index] = el; // save the element
-                  },
-                } as React.RefObject<HTMLDivElement | null>}
+                cardRef={
+                  {
+                    get current() {
+                      return cardRefs.current[index] ?? null; // read the stored element
+                    },
+                    set current(el) {
+                      cardRefs.current[index] = el; // save the element
+                    },
+                  } as React.RefObject<HTMLDivElement | null>
+                }
                 // Store the image wrapper DOM element in our refs array for parallax.
-                imageRef={{
-                  get current() {
-                    return imageRefs.current[index] ?? null; // read the stored element
-                  },
-                  set current(el) {
-                    imageRefs.current[index] = el; // save the element
-                  },
-                } as React.RefObject<HTMLDivElement | null>}
+                imageRef={
+                  {
+                    get current() {
+                      return imageRefs.current[index] ?? null; // read the stored element
+                    },
+                    set current(el) {
+                      imageRefs.current[index] = el; // save the element
+                    },
+                  } as React.RefObject<HTMLDivElement | null>
+                }
               />
             </div>
           ))}
@@ -390,7 +409,8 @@ export default function AchievementsSection() {
 
           {/* Short supporting line */}
           <p className="mx-auto mt-7 max-w-xl text-base leading-7 text-[#1f2a1c]/72 md:text-lg">
-            I&apos;m ready for the next challenge, the next team, and the next thing to build.
+            I&apos;m ready for the next challenge, the next team, and the next
+            thing to build.
           </p>
 
           {/* Neon green CTA button */}
