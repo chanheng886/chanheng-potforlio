@@ -1,0 +1,98 @@
+/* Full-height dark statement section. */
+.statement {
+  position: relative;
+  isolation: isolate; /* keep z-index layering inside this section */
+  overflow: hidden;
+  min-height: 100vh; /* at least one screen tall */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(4rem, 10vw, 8rem) clamp(1.25rem, 5vw, 4rem);
+  background: var(--dark); /* dark olive */
+  color: var(--on-dark); /* off-white text */
+}
+
+/* Faint contour lines, like the hero but tuned for a dark background. */
+.statement::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--on-dark) 7%, transparent);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M-50 120 C 120 60, 260 180, 430 110 S 700 40, 950 130'/%3E%3Cpath d='M-50 220 C 140 150, 280 290, 450 210 S 720 140, 950 230'/%3E%3Cpath d='M-50 320 C 120 250, 300 390, 470 310 S 740 240, 950 330'/%3E%3Cpath d='M-50 420 C 150 350, 280 490, 460 410 S 720 340, 950 430'/%3E%3Cpath d='M-50 520 C 120 450, 300 590, 470 510 S 740 440, 950 530'/%3E%3Cpath d='M-50 620 C 150 550, 280 690, 460 610 S 720 540, 950 630'/%3E%3Cpath d='M-50 720 C 120 650, 300 790, 470 710 S 740 640, 950 730'/%3E%3Cpath d='M-50 820 C 150 750, 280 890, 460 810 S 720 740, 950 830'/%3E%3Cpath d='M80 -40 C 140 120, 60 260, 150 420 S 80 700, 170 950'/%3E%3Cpath d='M260 -40 C 320 140, 220 280, 330 440 S 240 700, 340 950'/%3E%3Cpath d='M460 -40 C 520 120, 420 260, 520 430 S 430 700, 530 950'/%3E%3Cpath d='M660 -40 C 720 140, 620 280, 730 440 S 640 700, 740 950'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M-50 120 C 120 60, 260 180, 430 110 S 700 40, 950 130'/%3E%3Cpath d='M-50 220 C 140 150, 280 290, 450 210 S 720 140, 950 230'/%3E%3Cpath d='M-50 320 C 120 250, 300 390, 470 310 S 740 240, 950 330'/%3E%3Cpath d='M-50 420 C 150 350, 280 490, 460 410 S 720 340, 950 430'/%3E%3Cpath d='M-50 520 C 120 450, 300 590, 470 510 S 740 440, 950 530'/%3E%3Cpath d='M-50 620 C 150 550, 280 690, 460 610 S 720 540, 950 630'/%3E%3Cpath d='M-50 720 C 120 650, 300 790, 470 710 S 740 640, 950 730'/%3E%3Cpath d='M-50 820 C 150 750, 280 890, 460 810 S 720 740, 950 830'/%3E%3Cpath d='M80 -40 C 140 120, 60 260, 150 420 S 80 700, 170 950'/%3E%3Cpath d='M260 -40 C 320 140, 220 280, 330 440 S 240 700, 340 950'/%3E%3Cpath d='M460 -40 C 520 120, 420 260, 520 430 S 430 700, 530 950'/%3E%3Cpath d='M660 -40 C 720 140, 620 280, 730 440 S 640 700, 740 950'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-size: 900px 900px;
+  mask-size: 900px 900px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Centers the badge and headline above the lines. */
+.inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 72rem;
+  text-align: center;
+}
+
+/* Small laurel badge above the headline. */
+.badge {
+  margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+  color: var(--lime);
+}
+
+.badge svg {
+  width: clamp(2rem, 4vw, 3rem);
+  height: auto;
+}
+
+/* Big uppercase headline mixing the two fonts. */
+.headline {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.22em;
+  font-family: var(--font-grotesk, var(--font-body, "Inter", sans-serif));
+  font-weight: 800;
+  font-size: clamp(2.1rem, 6.5vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* Each word animates on its own. */
+.word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.7em);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+/* The .show class is added by IntersectionObserver once it enters the screen. */
+.show .word {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Lime serif key words. */
+.accent {
+  font-family: var(--font-serif, Georgia, serif);
+  font-weight: 400;
+  color: var(--lime);
+  letter-spacing: 0;
+}
+
+/* Respect reduced motion: show the words right away, with no slide. */
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,157 @@
+/* Outer wrapper. It is extra tall on purpose:
+   the sticky stage inside only has room to "stick" while we scroll through it. */
+.wrapper {
+  position: relative; /* becomes the measuring box for the sticky child */
+  height: 300vh; /* three screens tall: one to show, two to scroll through */
+}
+
+/* The stage is the visible screen. It sticks to the top of the viewport
+   while the tall wrapper scrolls past underneath it. */
+.stage {
+  --p: 0; /* scroll progress, 0 → 1. JavaScript overwrites this every frame. */
+
+  /* Phase A: p 0 → 0.35 shrinks the card from 1 down to --card-min. */
+  --card-min: 0.25;
+  --card-scale: clamp(
+    var(--card-min),
+    calc(1 - (var(--p) / 0.35) * (1 - var(--card-min))),
+    1
+  );
+
+  /* Quick fades during the first slice of the scroll. */
+  --hero-ui-fade: clamp(0, calc(var(--p) / 0.12), 1);
+  --dark-fade: clamp(0, calc(var(--p) / 0.35), 1);
+  --gray-fade: clamp(0, calc((var(--p) - 0.08) / 0.22), 1);
+  --spotlight: clamp(0, calc((0.02 - var(--p)) / 0.02), 1);
+
+  position: sticky; /* stays in place while its parent scrolls */
+  top: 0; /* glued to the top edge of the screen */
+  height: 100vh; /* exactly one screen tall */
+  overflow: hidden; /* anything that zooms or slides outside is clipped */
+}
+
+/* Dark olive layer behind the card. We fade opacity instead of
+   animating background-color, which is much cheaper for the browser. */
+.darkLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--dark);
+  opacity: var(--dark-fade);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* Two huge text rows behind the card. */
+.marquee {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* above the dark layer, below the card */
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* vertical middle of the screen */
+  gap: clamp(1rem, 4vh, 3rem);
+  overflow: hidden;
+  pointer-events: none; /* decorative: never blocks clicks */
+  opacity: clamp(0, calc((var(--p) - 0.15) / 0.1), 1); /* appears from p = 0.15 */
+}
+
+/* Shared row behaviour: one long line made of three repeated copies. */
+.marqueeRow {
+  display: flex;
+  gap: 4vw;
+  width: max-content; /* let the row be as wide as its text */
+  white-space: nowrap; /* keep each copy on one line */
+  text-transform: uppercase;
+  will-change: transform;
+}
+
+/* Row 1: thin serif, muted olive-lime, drifts LEFT. */
+.marqueeRow1 {
+  font-family: var(--font-serif, Georgia, "Times New Roman", serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 5.5vw, 5.5rem);
+  color: var(--marquee-olive);
+  transform: translateX(calc(var(--p) * -30vw)); /* 0 → -30vw */
+}
+
+/* Row 2: bold wide grotesk, off-white, drifts RIGHT. */
+.marqueeRow2 {
+  font-family: var(--font-grotesk, var(--font-body, "Inter", system-ui, sans-serif));
+  font-weight: 800;
+  font-size: clamp(2.6rem, 8vw, 8rem);
+  letter-spacing: -0.02em;
+  color: var(--on-dark);
+  transform: translateX(calc(-30vw + var(--p) * 30vw)); /* -30vw → 0 */
+}
+
+/* The hero itself, scaled toward the center of the stage. */
+.card {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform: scale(var(--card-scale));
+  transform-origin: center;
+  will-change: transform;
+}
+
+/* Once the card is small, ignore mouse events so the silver
+   spotlight coordinates can't be computed against a scaled box. */
+.card[data-locked="true"] {
+  pointer-events: none;
+  cursor: default;
+}
+
+/* Gray cover that fades over the card interior. */
+.cardGray {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--card-gray);
+  opacity: var(--gray-fade);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* Phase D: everything inside this wrapper leaves together.
+   We animate only transform + opacity, which the browser can do cheaply. */
+.content {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+
+  /* p 0.75 → 1 maps to 0 → 1 */
+  --exit: clamp(0, calc((var(--p) - 0.75) / 0.25), 1);
+
+  transform: translateY(calc(var(--exit) * -100vh)); /* 0 → one screen up */
+  opacity: calc(1 - var(--exit)); /* 1 → 0 */
+}
+
+/* Mobile: shorter runway and a bigger final card. */
+@media (max-width: 767px) {
+  .wrapper {
+    height: 200vh;
+  }
+
+  .stage {
+    --card-min: 0.45; /* smaller shrink on phones */
+  }
+}
+
+/* Respect users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .wrapper {
+    height: 100vh; /* no 300vh runway: nothing to scrub through */
+  }
+
+  .card {
+    transform: none; /* keep the hero at full size */
+  }
+
+  /* These layers are purely decorative motion, so hide them. */
+  .darkLayer,
+  .marquee,
+  .cardGray {
+    display: none;
+  }
+}

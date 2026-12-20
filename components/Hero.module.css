@@ -1,0 +1,239 @@
+.hero {
+  /* CSS variables (custom properties). JS updates --x, --y, --r in real time. */
+  --x: 0.5; /* cursor X position, 0 (left) to 1 (right) */
+  --y: 0.5; /* cursor Y position, 0 (top) to 1 (bottom) */
+  --r: 0;   /* reveal circle radius in pixels */
+
+  position: relative;
+  isolation: isolate; /* keeps z-index layering contained inside the hero */
+  overflow: hidden; /* hero can hide overflow, but html/body stay scrollable */
+  height: 100vh; /* full hero screen height */
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg); /* flat light background */
+  color: var(--text);
+  font-family: var(--font-body, "Inter", system-ui, sans-serif);
+  user-select: none; /* prevents text selection while moving the mouse */
+  cursor: crosshair;
+}
+
+/* Faint wavy contour lines in the background (uses --lines, no hard-coded line color) */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--lines);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M-50 120 C 120 60, 260 180, 430 110 S 700 40, 950 130'/%3E%3Cpath d='M-50 220 C 140 150, 280 290, 450 210 S 720 140, 950 230'/%3E%3Cpath d='M-50 320 C 120 250, 300 390, 470 310 S 740 240, 950 330'/%3E%3Cpath d='M-50 420 C 150 350, 280 490, 460 410 S 720 340, 950 430'/%3E%3Cpath d='M-50 520 C 120 450, 300 590, 470 510 S 740 440, 950 530'/%3E%3Cpath d='M-50 620 C 150 550, 280 690, 460 610 S 720 540, 950 630'/%3E%3Cpath d='M-50 720 C 120 650, 300 790, 470 710 S 740 640, 950 730'/%3E%3Cpath d='M-50 820 C 150 750, 280 890, 460 810 S 720 740, 950 830'/%3E%3Cpath d='M80 -40 C 140 120, 60 260, 150 420 S 80 700, 170 950'/%3E%3Cpath d='M260 -40 C 320 140, 220 280, 330 440 S 240 700, 340 950'/%3E%3Cpath d='M460 -40 C 520 120, 420 260, 520 430 S 430 700, 530 950'/%3E%3Cpath d='M660 -40 C 720 140, 620 280, 730 440 S 640 700, 740 950'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M-50 120 C 120 60, 260 180, 430 110 S 700 40, 950 130'/%3E%3Cpath d='M-50 220 C 140 150, 280 290, 450 210 S 720 140, 950 230'/%3E%3Cpath d='M-50 320 C 120 250, 300 390, 470 310 S 740 240, 950 330'/%3E%3Cpath d='M-50 420 C 150 350, 280 490, 460 410 S 720 340, 950 430'/%3E%3Cpath d='M-50 520 C 120 450, 300 590, 470 510 S 740 440, 950 530'/%3E%3Cpath d='M-50 620 C 150 550, 280 690, 460 610 S 720 540, 950 630'/%3E%3Cpath d='M-50 720 C 120 650, 300 790, 470 710 S 740 640, 950 730'/%3E%3Cpath d='M-50 820 C 150 750, 280 890, 460 810 S 720 740, 950 830'/%3E%3Cpath d='M80 -40 C 140 120, 60 260, 150 420 S 80 700, 170 950'/%3E%3Cpath d='M260 -40 C 320 140, 220 280, 330 440 S 240 700, 340 950'/%3E%3Cpath d='M460 -40 C 520 120, 420 260, 520 430 S 430 700, 530 950'/%3E%3Cpath d='M660 -40 C 720 140, 620 280, 730 440 S 640 700, 740 950'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-size: 900px 900px;
+  mask-size: 900px 900px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wordmark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -56%); /* centered behind head */
+  z-index: 0; /* behind the photo */
+  font-family: var(--font-display, "Anton", Impact, sans-serif);
+  font-size: clamp(4rem, 18vw, 20rem); /* a bit larger */
+  line-height: 0.8;
+  letter-spacing: 0.01em;
+  color: transparent; /* outlined only */
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--text) 20%, transparent); /* thin dark outline */
+  text-shadow: none;
+  pointer-events: none; /* decorative */
+  white-space: nowrap;
+}
+
+.portrait {
+  position: absolute; /* place portrait inside the hero */
+  left: 50%; /* horizontal center anchor */
+  bottom: -2%; /* push slightly below edge so bottom is "cut" by screen */
+  transform: translateX(calc(-50% + 50px)); /* center, nudged 50px right */
+  height: 100%; /* fill hero height */
+  width: 100vw; /* scale to fit screen width */
+  z-index: 1; /* above the wordmark */
+  pointer-events: none; /* decorative layer */
+  /* soften hard left/right cut edges of the photo */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.photo {
+  position: absolute; /* layer fills the portrait box */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* show full portrait */
+  object-position: center bottom; /* anchor to bottom */
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.normalPhoto {
+  z-index: 2; /* real image base, always visible */
+}
+
+.silverPhoto {
+  z-index: 3; /* silver image on top, but only at cursor */
+  object-position: calc(50% - 20px) bottom; /* shift silver left without moving the mask */
+
+  /* soft glow so silver stays visible on light background */
+  filter:
+    drop-shadow(0 0 10px color-mix(in srgb, var(--surface) 95%, transparent))
+    drop-shadow(0 0 28px color-mix(in srgb, var(--text) 18%, transparent));
+
+  /* show silver only at the cursor position; hidden when --r is 0 */
+  -webkit-mask-image: radial-gradient(
+    circle calc(var(--r) * var(--spotlight, 1) * 1px) at calc(var(--x) * 100%) calc(var(--y) * 100%),
+    #000 0%,
+    #000 35%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle calc(var(--r) * var(--spotlight, 1) * 1px) at calc(var(--x) * 100%) calc(var(--y) * 100%),
+    #000 0%,
+    #000 35%,
+    transparent 100%
+  );
+}
+
+.heroText {
+  position: absolute;
+  left: clamp(1.25rem, 5vw, 3rem); /* bottom-left */
+  bottom: 8.5rem; /* above the status card */
+  z-index: 4;
+  max-width: min(34rem, 38vw); /* keeps text off the face/shoulders */
+  text-align: left;
+  padding: 0;
+  pointer-events: none; /* decorative text, doesn't block hover/clicks */
+}
+
+.role {
+  margin: 0 0 0.6rem;
+  font-size: clamp(0.8rem, 1.2vw, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.sub {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(0.9rem, 1.1vw, 1rem);
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ZoomStory fades the hero UI out while the hero shrinks into a card. */
+.heroText,
+.statusCard,
+.scrollHint {
+  opacity: calc(1 - var(--hero-ui-fade, 0));
+}
+
+.statusCard {
+  position: absolute;
+  left: clamp(1.25rem, 5vw, 3rem); /* aligns with heroText */
+  bottom: 2rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  /* small notched corner (top-right) */
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+.statusDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent); /* lime status dot */
+  flex-shrink: 0;
+}
+
+.statusLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.scrollHint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%); /* bottom-center */
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  pointer-events: auto; /* clickable */
+  transition: color 0.2s ease;
+}
+
+.scrollHint:hover {
+  color: var(--text);
+}
+
+.chevron {
+  /* A tiny square with only right+bottom borders, rotated to look like a down arrow */
+  width: 10px;
+  height: 10px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  animation: nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: rotate(45deg) translate(-1px, -2px);
+  }
+  50% {
+    transform: rotate(45deg) translate(1px, 2px);
+  }
+}
+
+/* Mobile tweaks */
+@media (max-width: 768px) {
+  .portrait {
+    height: 75%; /* about 75% of hero height on mobile */
+    width: 100vw; /* fit screen width on mobile too */
+    bottom: -1%;
+  }
+
+  .heroText {
+    left: 1rem;
+    right: auto;
+    bottom: 9.5rem;
+    max-width: 16rem; /* narrow so it stays off the portrait */
+  }
+
+  .statusCard {
+    left: 1rem;
+    bottom: 4.75rem;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .scrollHint {
+    bottom: 1.25rem;
+  }
+}

@@ -1,0 +1,154 @@
+.projects {
+  padding: 6rem clamp(1.25rem, 5vw, 3rem); /* section spacing */
+  background: var(--bg); /* light background */
+  color: var(--text); /* default dark text */
+}
+
+.inner {
+  max-width: 1100px; /* keeps layout readable on wide screens */
+  margin: 0 auto; /* centers content */
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase; /* small uppercase label */
+  color: var(--muted); /* muted label color */
+}
+
+.title {
+  margin: 0 0 2.5rem;
+  font-family: var(--font-display, "Anton", Impact, sans-serif); /* bold display font */
+  font-size: clamp(2rem, 6vw, 4rem); /* responsive heading size */
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--text); /* near-black heading */
+}
+
+.accent {
+  color: var(--text); /* keep accent word dark/readable on light background */
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3 equal columns on desktop */
+  gap: 1.5rem;
+}
+
+.card {
+  background: var(--surface); /* white card */
+  border: 1px solid var(--border); /* thin border */
+  border-radius: 16px;
+  overflow: hidden; /* keeps image corners inside rounded card */
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; /* smooth hover */
+}
+
+.card:hover {
+  transform: translateY(-6px); /* small lift */
+  border-color: var(--border-strong); /* black border on hover */
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--text) 8%, transparent); /* subtle shadow (no glow) */
+}
+
+.imageWrap {
+  background: color-mix(in srgb, var(--text) 3%, var(--surface)); /* very light neutral image area */
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border); /* separates image from content */
+}
+
+.image {
+  width: 100%;
+  height: 180px;
+  object-fit: contain; /* shows whole image without cropping */
+}
+
+.cardBody {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  flex: 1; /* makes card content fill available height */
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cardText {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--muted); /* secondary text */
+}
+
+.tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap; /* tags wrap on small widths */
+  gap: 0.5rem;
+}
+
+.tag {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--on-accent); /* dark text for contrast */
+  background: var(--accent); /* lime tag */
+  border: 1px solid var(--accent);
+  border-radius: 999px; /* pill shape */
+}
+
+.links {
+  margin-top: auto; /* pushes links to bottom of card */
+  display: flex;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text); /* dark text */
+  background: transparent; /* secondary button style */
+  border: 1.5px solid var(--border-strong); /* black border */
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.link:hover {
+  background: var(--accent); /* lime hover for clear interaction */
+  color: var(--on-accent); /* dark text on lime */
+  transform: translateY(-1px);
+}
+
+/* Tablet: 2 columns */
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phone: 1 column */
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .image {
+    height: 160px;
+  }
+}

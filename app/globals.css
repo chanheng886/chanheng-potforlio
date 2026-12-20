@@ -1,26 +1,67 @@
-@import "tailwindcss";
+/* Load Tailwind theme + utilities (no preflight) so existing styles are not reset. */
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+
+/* Base/reset styles for the whole site */
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* makes width/padding easier to reason about */
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Theme colors (use these everywhere instead of hard-coded colors) */
+  --bg: #FAFAF7;              /* off-white page background */
+  --surface: #FFFFFF;         /* card / panel background */
+  --text: #16160F;            /* main near-black text */
+  --muted: #6B6B63;           /* secondary text */
+  --border: rgba(22, 22, 15, 0.15); /* soft border */
+  --border-strong: #16160F;   /* strong black outline (buttons/cards) */
+  --accent: #D4FF00;          /* neon lime accent */
+  --on-accent: #16160F;       /* text color used on top of lime */
+  --lines: rgba(22, 22, 15, 0.07); /* faint contour/background lines */
+
+  /* --- zoom story + statement section --- */
+  --dark: #1F2617;           /* dark olive background */
+  --lime: var(--accent);     /* alias: neon lime (same value as --accent) */
+  --marquee-olive: #A8B56F;   /* muted olive-lime for the thin marquee row */
+  --card-gray: #B9BCB3;       /* gray overlay that covers the shrinking card */
+  --on-dark: var(--bg);      /* off-white text on dark backgrounds */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth; /* makes "Scroll down" / nav links glide to sections */
+  scroll-padding-top: 5rem; /* keeps section headings visible below the fixed navbar */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--bg); /* page background uses the variable */
+  color: var(--text);    /* default text uses the variable */
+  font-family: var(--font-body, "Inter", system-ui, sans-serif);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* When jumping to #about / #projects / #contact, leave space for the fixed navbar */
+section[id] {
+  scroll-margin-top: 6rem;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit; /* links use the same color as surrounding text by default */
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
 }

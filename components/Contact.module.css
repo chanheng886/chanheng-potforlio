@@ -1,0 +1,105 @@
+.contact {
+  padding: 6rem clamp(1.25rem, 5vw, 3rem); /* section spacing */
+  background: var(--bg); /* light background */
+  color: var(--text); /* default dark text */
+}
+
+.inner {
+  max-width: 1000px; /* keeps content width readable */
+  margin: 0 auto; /* centers content */
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase; /* small uppercase label */
+  color: var(--muted); /* muted label color */
+}
+
+.title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display, "Anton", Impact, sans-serif); /* bold display font */
+  font-size: clamp(2rem, 6vw, 4rem); /* responsive heading */
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--text); /* near-black heading */
+}
+
+.accent {
+  color: var(--text); /* keeps accent word dark/readable */
+}
+
+.text {
+  margin: 0 0 2rem;
+  max-width: 50ch; /* comfortable reading width */
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--muted); /* secondary text */
+}
+
+.emailLink {
+  display: inline-block; /* lets margin/background sizing work nicely */
+  margin: 0 0 2.5rem;
+  font-size: clamp(1.5rem, 4vw, 3rem); /* big email link */
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text); /* near-black text */
+  text-decoration: none;
+  /* Lime highlight behind the text (hidden until hover) */
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%; /* anchor highlight to the bottom */
+  background-size: 100% 0%; /* start with no highlight */
+  transition: background-size 0.2s ease; /* smooth hover effect */
+  word-break: break-word; /* prevents long email from overflowing on small screens */
+}
+
+.emailLink:hover {
+  background-size: 100% 45%; /* lime highlight behind the text on hover */
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3 cards on desktop */
+  gap: 1rem;
+}
+
+.link {
+  display: flex;
+  flex-direction: column; /* label above value */
+  gap: 0.35rem;
+  padding: 1.25rem;
+  background: var(--surface); /* white card */
+  border: 1px solid var(--border); /* thin border */
+  border-radius: 14px;
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.link:hover {
+  transform: translateY(-4px); /* small lift */
+  border-color: var(--border-strong); /* black border on hover */
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--text) 8%, transparent); /* subtle shadow */
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted); /* muted small label */
+}
+
+.value {
+  font-size: 1rem;
+  color: var(--text); /* dark readable value */
+  word-break: break-word; /* long URLs wrap instead of overflowing */
+}
+
+@media (max-width: 800px) {
+  .links {
+    grid-template-columns: 1fr; /* stack cards on smaller screens */
+  }
+}

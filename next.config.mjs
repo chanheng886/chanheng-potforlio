@@ -14,6 +14,15 @@ const nextConfig = {
       },
     },
   },
+  images: {
+    // Allow Next/Image to load the Unsplash photos used in the Achievements section.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+    ],
+  },
 };
 
 export default nextConfig;

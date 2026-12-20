@@ -1,0 +1,19 @@
+.reveal {
+  opacity: 0; /* hidden at first */
+  transform: translateY(24px); /* slightly lower */
+  transition: opacity 0.7s ease, transform 0.7s ease; /* smooth animation */
+}
+
+.show {
+  opacity: 1; /* visible */
+  transform: translateY(0); /* move to normal position */
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,192 @@
+.navbar {
+  position: fixed; /* stays at the top while you scroll */
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50; /* keeps navbar above the hero/content */
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* logo left, links/actions right side layout */
+  padding: 1rem clamp(1.25rem, 5vw, 3rem);
+  background: color-mix(in srgb, var(--bg) 82%, transparent); /* light, slightly transparent */
+  backdrop-filter: blur(8px); /* soft blur behind the navbar */
+  border-bottom: 1px solid transparent;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.scrolled {
+  background: color-mix(in srgb, var(--bg) 96%, transparent); /* stronger when scrolled */
+  border-bottom-color: var(--border); /* subtle divider line */
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--text) 6%, transparent); /* soft shadow */
+}
+
+.logo {
+  font-family: var(--font-display, "Anton", Impact, sans-serif);
+  font-size: 1.4rem;
+  letter-spacing: 0.06em;
+  color: var(--text); /* near-black logo */
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.dot {
+  color: var(--text); /* keep logo mark near-black */
+  transition: color 0.3s ease;
+}
+
+.links {
+  display: flex;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: center;
+}
+
+.link {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase; /* small uppercase nav links */
+  color: var(--muted); /* muted by default */
+  text-decoration: none;
+  position: relative; /* needed for the underline pseudo-element */
+  transition: color 0.2s ease;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 100%; /* hidden at start */
+  bottom: -6px;
+  height: 1.5px;
+  background: var(--text); /* dark underline */
+  transition: right 0.25s ease;
+}
+
+.link:hover {
+  color: var(--text); /* darker on hover */
+}
+
+.link:hover::after {
+  right: 0; /* line slides in */
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.contactBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 1.2rem;
+  background: var(--accent); /* lime filled button */
+  color: var(--on-accent); /* dark text on lime */
+  border: 1px solid var(--accent);
+  border-radius: 10px; /* rounded-corner shape */
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contactBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.menuBtn {
+  width: 46px;
+  height: 46px;
+  display: none; /* hidden on desktop, shown on mobile */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--surface); /* white square button */
+  border: 1.5px solid var(--border-strong); /* black border */
+  border-radius: 10px; /* rounded corners */
+  color: var(--text);
+  cursor: pointer;
+}
+
+.menuLine {
+  width: 18px;
+  height: 1.5px;
+  background: currentColor; /* uses button text color */
+  display: block;
+}
+
+/* Mobile layout */
+@media (max-width: 760px) {
+  .menuBtn {
+    display: inline-flex; /* show the square menu button on mobile */
+  }
+
+  .links {
+    display: none; /* hidden until menu is opened */
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    left: 1rem;
+    right: 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--text) 8%, transparent);
+  }
+
+  .linksOpen {
+    display: flex; /* show links when menuOpen is true */
+  }
+
+  .contactBtn {
+    padding: 0.75rem 1rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .contactBtn {
+    display: none; /* hide contact button on very small screens to save space */
+  }
+}
+
+.active {
+  color: var(--text); /* active link is darker */
+}
+
+.active::after {
+  right: 0; /* keep underline visible for the active section */
+}
+
+/* When the dark zoom transition is showing, switch the navbar to light text.
+   html[data-nav-dark] is set by ZoomStory.js. */
+html[data-nav-dark="true"] .navbar {
+  background: color-mix(in srgb, var(--dark) 82%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--on-dark) 15%, transparent);
+  box-shadow: none;
+}
+
+html[data-nav-dark="true"] .link {
+  color: color-mix(in srgb, var(--on-dark) 62%, transparent);
+}
+
+html[data-nav-dark="true"] .link:hover,
+html[data-nav-dark="true"] .link.active {
+  color: var(--on-dark);
+}
+
+html[data-nav-dark="true"] .link::after {
+  background: var(--on-dark);
+}
+
+html[data-nav-dark="true"] .logo,
+html[data-nav-dark="true"] .dot {
+  color: var(--on-dark);
+}
