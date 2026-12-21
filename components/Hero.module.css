@@ -3,9 +3,6 @@
   --x: 0.5; /* cursor X position, 0 (left) to 1 (right) */
   --y: 0.5; /* cursor Y position, 0 (top) to 1 (bottom) */
   --r: 0; /* reveal circle radius in pixels */
-  --tilt-x: 0deg; /* 3D rotation around the X axis (up/down) */
-  --tilt-y: 0deg; /* 3D rotation around the Y axis (left/right) */
-  --lift: 0px; /* depth toward the viewer, in pixels */
 
   position: relative;
   isolation: isolate; /* keeps z-index layering contained inside the hero */
@@ -34,6 +31,40 @@
   mask-size: 900px 900px;
   pointer-events: none;
   z-index: 0;
+
+  /* Drift on its own: the 900px tile repeats, so one full tile loop is seamless.
+     A slow fade in/out adds a gentle breathing feel on top. */
+  animation:
+    backgroundDrift 48s linear infinite,
+    backgroundBreathe 12s ease-in-out infinite;
+}
+
+@keyframes backgroundDrift {
+  from {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+  to {
+    -webkit-mask-position: 900px 900px;
+    mask-position: 900px 900px;
+  }
+}
+
+@keyframes backgroundBreathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* Respect people who ask for less motion: keep the lines, stop the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .hero::before {
+    animation: none;
+  }
 }
 
 .wordmark {
@@ -57,12 +88,8 @@
   position: absolute; /* place portrait inside the hero */
   left: 50%; /* horizontal center anchor */
   bottom: -2%; /* push slightly below edge so bottom is "cut" by screen */
-  /* Center, nudge 50px right, then tilt in 3D toward the cursor.
-     JS writes --tilt-x / --tilt-y / --lift every frame (0 when idle). */
-  transform: perspective(1400px) translateX(calc(-50% + 50px))
-    rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateZ(var(--lift));
-  transform-origin: center 60%; /* tilt around the upper body, not the feet */
-  will-change: transform; /* hint the browser to keep the layer ready */
+  /* Center, then nudge 50px right. No cursor-driven 3D tilt. */
+  transform: translateX(calc(-50% + 50px));
   height: 100%; /* fill hero height */
   width: 100vw; /* scale to fit screen width */
   z-index: 1; /* above the wordmark */
@@ -89,7 +116,7 @@
 
 .silverPhoto {
   z-index: 3; /* silver image on top, but only at cursor */
-  object-position: calc(50% - 20px) bottom; /* shift silver left without moving the mask */
+  object-position: calc(50% - 30px) bottom; /* shift silver left without moving the mask */
 
   /* soft glow so silver stays visible on light background */
   filter:

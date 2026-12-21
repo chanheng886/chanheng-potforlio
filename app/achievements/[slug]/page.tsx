@@ -1,4 +1,5 @@
 import type { Metadata } from "next"; // type for generateMetadata's return value
+import { Suspense } from "react"; // keeps the URL-specific content out of the shared App Shell
 import Link from "next/link"; // client-side navigation
 import { notFound } from "next/navigation"; // renders the 404 page for unknown slugs
 import AchievementGallery from "@/components/achievements/AchievementGallery"; // image carousel
@@ -13,8 +14,8 @@ type AchievementPageProps = {
 };
 
 // Pre-render one page per achievement at build time.
-// With cacheComponents enabled this also tells Next that the params are known,
-// so no Suspense boundary is needed around param access.
+// Note: this does NOT let us await params outside Suspense. params is URL data,
+// so it must be read inside a Suspense boundary for instant navigations.
 export function generateStaticParams() {
   return achievements.map((item) => ({ slug: item.slug }));
 }
@@ -33,7 +34,17 @@ export async function generateMetadata({
   };
 }
 
-export default async function AchievementPage({ params }: AchievementPageProps) {
+export default function AchievementPage({ params }: AchievementPageProps) {
+  // Don't await params here: that read belongs to one URL and would tie the
+  // shared App Shell to it. Pass the promise into a suspended child instead.
+  return (
+    <Suspense fallback={<AchievementFallback />}>
+      <AchievementContent params={params} />
+    </Suspense>
+  );
+}
+
+async function AchievementContent({ params }: AchievementPageProps) {
   const { slug } = await params; // unwrap the dynamic segment
   const item = getAchievementBySlug(slug);
   if (!item) notFound(); // unknown slug -> 404 page
@@ -228,6 +239,41 @@ export default async function AchievementPage({ params }: AchievementPageProps) 
             </span>
           </Link>
         </nav>
+      </div>
+    </main>
+  );
+}
+
+// Shown while the URL-specific content streams in. It mirrors the real layout
+// (top bar, gallery frame, details column) so the swap doesn't shift the page.
+function AchievementFallback() {
+  return (
+    <main
+      className="min-h-screen bg-[#eef0e2] text-[#1f2a1c]"
+      aria-busy="true"
+      aria-label="Loading achievement"
+    >
+      <div className="mx-auto max-w-6xl px-6 pb-24 pt-28 sm:px-10 sm:pt-32">
+        <div className="flex items-center justify-between gap-4 border-b border-[#1f2a1c]/10 pb-6">
+          <div className="h-3 w-36 animate-pulse rounded-full bg-[#1f2a1c]/10" />
+          <div className="h-3 w-14 animate-pulse rounded-full bg-[#1f2a1c]/10" />
+        </div>
+
+        <div className="mt-12 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+          <div>
+            <div className="aspect-[16/11] w-full animate-pulse rounded-[3px] bg-[#1f2a1c]/8" />
+            <div className="mt-4 h-3 w-48 animate-pulse rounded-full bg-[#1f2a1c]/10" />
+          </div>
+
+          <div className="flex flex-col">
+            <div className="h-3 w-24 animate-pulse rounded-full bg-[#1f2a1c]/10" />
+            <div className="mt-4 h-12 w-full animate-pulse rounded-[3px] bg-[#1f2a1c]/10" />
+            <div className="mt-3 h-12 w-3/4 animate-pulse rounded-[3px] bg-[#1f2a1c]/10" />
+            <div className="mt-5 h-4 w-full animate-pulse rounded-full bg-[#1f2a1c]/8" />
+            <div className="mt-2 h-4 w-5/6 animate-pulse rounded-full bg-[#1f2a1c]/8" />
+            <div className="mt-9 h-[6px] w-full animate-pulse rounded-full bg-[#1f2a1c]/10" />
+          </div>
+        </div>
       </div>
     </main>
   );

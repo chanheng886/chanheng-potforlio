@@ -9,9 +9,9 @@ export default function Hero() {
   const portraitRef = useRef(null); // portrait box (both images share this exact box)
 
   // target = where cursor is, current = what we draw (for smooth glide)
-  // x/y drive the spotlight; rx/ry drive the 3D tilt (degrees); z is depth (px).
-  const targetRef = useRef({ x: 0.5, y: 0.5, r: 0, rx: 0, ry: 0, z: 0 });
-  const currentRef = useRef({ x: 0.5, y: 0.5, r: 0, rx: 0, ry: 0, z: 0 });
+  // x/y drive the spotlight; r is the reveal radius.
+  const targetRef = useRef({ x: 0.5, y: 0.5, r: 0 });
+  const currentRef = useRef({ x: 0.5, y: 0.5, r: 0 });
   const frameRef = useRef(null); // animation frame id
 
   useEffect(() => {
@@ -19,40 +19,12 @@ export default function Hero() {
     const portrait = portraitRef.current;
     if (!hero || !portrait) return;
 
-    // Write CSS variables that the silver mask and the 3D tilt read.
+    // Write CSS variables that the silver mask reads.
     // --x/--y are relative to the PORTRAIT box so the reveal lines up perfectly.
     const setVars = (pos, radius) => {
       hero.style.setProperty("--x", pos.x.toFixed(4));
       hero.style.setProperty("--y", pos.y.toFixed(4));
       hero.style.setProperty("--r", radius.toFixed(1));
-      hero.style.setProperty("--tilt-x", `${pos.rx.toFixed(2)}deg`);
-      hero.style.setProperty("--tilt-y", `${pos.ry.toFixed(2)}deg`);
-      hero.style.setProperty("--lift", `${pos.z.toFixed(1)}px`);
-    };
-
-    // Skip the 3D tilt for people who ask for less motion.
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const MAX_TILT = 2.5; // maximum rotation in degrees (deliberately subtle)
-    const MAX_LIFT = 18; // maximum depth toward the viewer, in pixels
-
-    // Convert a 0..1 cursor position into a small rotation + depth target.
-    const updateTiltFromPoint = (clientX, clientY) => {
-      if (reduceMotion) return; // tilt stays at 0
-      const rect = hero.getBoundingClientRect();
-      // Clamp so positions just outside the edge don't over-rotate.
-      const nx = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-      const ny = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
-
-      // Cursor right -> tilt around Y; cursor top -> tilt around X.
-      targetRef.current.ry = (nx - 0.5) * 2 * MAX_TILT;
-      targetRef.current.rx = (0.5 - ny) * 2 * MAX_TILT;
-
-      // The further from the center, the more the portrait comes forward.
-      // (Capped at the corners so it never gets too close.)
-      const distance = Math.min(1, Math.hypot(nx - 0.5, ny - 0.5) * 2);
-      targetRef.current.z = distance * MAX_LIFT;
     };
 
     // Animation loop (runs every frame)
@@ -64,9 +36,6 @@ export default function Hero() {
       c.x += (t.x - c.x) * ease;
       c.y += (t.y - c.y) * ease;
       c.r += (t.r - c.r) * ease;
-      c.rx += (t.rx - c.rx) * ease;
-      c.ry += (t.ry - c.ry) * ease;
-      c.z += (t.z - c.z) * ease;
 
       setVars(c, c.r);
       frameRef.current = requestAnimationFrame(animate);
@@ -99,9 +68,6 @@ export default function Hero() {
       clientY <= imageRect.top + imageRect.height;
 
     const onMove = (e) => {
-      // The portrait tilts toward the cursor anywhere in the hero.
-      updateTiltFromPoint(e.clientX, e.clientY);
-
       const { rect, ...imageRect } = getImageRect();
       if (!isInsideImage(e.clientX, e.clientY, imageRect)) {
         targetRef.current.r = 0; // hide when not hovering the real image
@@ -113,16 +79,12 @@ export default function Hero() {
 
     const onLeave = () => {
       targetRef.current.r = 0; // hide spotlight
-      targetRef.current.rx = 0; // return the portrait to flat
-      targetRef.current.ry = 0;
-      targetRef.current.z = 0; // and back to its resting depth
     };
 
     // Touch support (passive listener below, so scrolling still works)
     const onTouchMove = (e) => {
       const touch = e.touches[0];
       if (!touch) return;
-      updateTiltFromPoint(touch.clientX, touch.clientY);
 
       const { rect, ...imageRect } = getImageRect();
       if (!isInsideImage(touch.clientX, touch.clientY, imageRect)) {
@@ -135,9 +97,6 @@ export default function Hero() {
 
     const onTouchEnd = () => {
       targetRef.current.r = 0;
-      targetRef.current.rx = 0; // return the portrait to flat
-      targetRef.current.ry = 0;
-      targetRef.current.z = 0;
     };
 
     hero.addEventListener("mousemove", onMove);

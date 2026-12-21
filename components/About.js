@@ -2,15 +2,13 @@ import styles from "./About.module.css";
 
 export default function About() {
   const skills = [
+    "Flutter",
+    "Spring Boot",
     "HTML",
     "CSS",
     "JavaScript",
     "React",
     "Next.js",
-    "TypeScript",
-    "Flutter",
-    "Spring Boot",
-    "Node.js",
     "SQL",
     "Git",
     "Tailwind",
